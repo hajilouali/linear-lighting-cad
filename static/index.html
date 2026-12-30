@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>طراحی و چیدمان لیزر نور خطی</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #ea580c;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warn-bg: #fff7ed;
+    --warn-border: #fdba74;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: #fb923c; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button {
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  nav button:hover { background: #1e293b; color: #fff; }
+  nav button.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .user-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cbd5e1; }
+  .container { max-width: 1440px; margin: 16px auto; padding: 0 16px 32px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 440px 1fr; gap: 16px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .card h3 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    background: var(--primary); color: #fff;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-success { background: var(--success); }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--danger); }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-accent { background: var(--accent); }
+  .btn-accent:hover { background: #c2410c; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preview-box {
+    width: 100%;
+    height: 460px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .stat {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; flex: 1; min-width: 120px;
+  }
+  .stat small { display: block; color: var(--muted); font-size: 11px; }
+  .stat strong { font-size: 16px; color: var(--text); }
+  .alert {
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px;
+    border: 1px solid var(--warn-border); background: var(--warn-bg); color: #9a3412;
+  }
+  .alert.error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .alert.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-draft { background: #e2e8f0; color: #334155; }
+  .badge-approved { background: #dcfce7; color: #166534; }
+  .badge-cut { background: #dbeafe; color: #1e40af; }
+  .seg-item {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #f8fafc;
+  }
+  .seg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; font-size: 12px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 24px; width: 360px; max-width: 92vw; }
+  .toast {
+    position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 2000;
+  }
+  .checkbox-line { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
+  .checkbox-line input { width: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ <span>نور خطی CAD</span> — طراحی و چیدمان لیزر</div>
+  <nav id="mainNav">
+    <button class="active" data-tab="design">طراحی قطعه</button>
+    <button data-tab="archive">آرشیو نقشه‌ها</button>
+    <button data-tab="nesting">چیدمان شیت لیزر</button>
+    <button data-tab="settings">تنظیمات و LLM</button>
+    <button data-tab="usage">گزارش توکن</button>
+    <button data-tab="users">کاربران و امنیت</button>
+  </nav>
+  <div class="user-bar">
+    <span id="userLabel">اپراتور آزاد</span>
+    <button class="btn btn-sm btn-outline" id="logoutBtn" style="display:none" onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- TAB 1: DESIGN -->
+  <section id="tab-design" class="tab active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>۱. مشخصات سفارش و تسمه</h3>
+          <div class="row">
+            <div><label>نام مشتری</label><input id="dCustomer" placeholder="مثلاً شرکت روشنا" /></div>
+            <div><label>نام / شرح نقشه</label><input id="dName" placeholder="مثلاً قوس ۳۵ درجه پذیرایی" /></div>
+          </div>
+          <div class="row-3">
+            <div><label>عرض تسمه (mm)</label><select id="dWidth"></select></div>
+            <div><label>تعداد کل</label><input id="dQty" type="number" min="1" value="1" /></div>
+            <div><label>نوع شکل</label>
+              <select id="dShape" onchange="onShapeChange()">
+                <option value="chain">زنجیره خط و قوس (دلخواه)</option>
+                <option value="rounded_rect">قاب گوشه‌گرد (۴ تکه)</option>
+                <option value="stadium">کپسولی / بیضی (۲ تکه)</option>
+                <option value="ring">رینگ / دایره</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>۲. طراحی با متن فارسی (هوش مصنوعی)</h3>
+          <div class="field">
+            <label>مدل هوش مصنوعی (LLM)</label>
+            <select id="dLlmSelect"></select>
+          </div>
+          <div class="field">
+            <label>توضیح قطعه به فارسی</label>
+            <textarea id="dPrompt" placeholder="مثلاً: یک قوس ۳۵ درجه با طول قوس ۷۵ سانتی‌متر و دو بازوی مستقیم ۲۰ سانتی در دو طرفش"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent" onclick="parseWithAI()">تبدیل متن به نقشه با AI</button>
+            <span id="aiTokenInfo" style="font-size:12px;color:var(--muted);align-self:center"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>۲-ب. طراحی با آکس از فایل DXF</h3>
+          <div class="row">
+            <div><label>فایل DXF حاوی خط آکس</label><input id="axisFile" type="file" accept=".dxf" /></div>
+            <div><label>مبنای خط آکس</label>
+              <select id="axisRef">
+                <option value="center" selected>آکس وسط تسمه</option>
+                <option value="outer">لبه بیرونی تسمه</option>
+                <option value="inner">لبه داخلی تسمه</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-outline" style="width:100%" onclick="importAxisDxf(false)">بارگذاری آکس و طراحی تسمه</button>
+          <div id="axisIssuesBox" class="alert" style="display:none;margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>۳. ابعاد و بخش‌های هندسی (میلی‌متر)</span>
+            <button class="btn btn-sm btn-outline" id="addSegBtn" onclick="addSegment('arc')">+ قوس</button>
+          </h3>
+          <div id="chainEditor">
+            <div id="segmentsList"></div>
+            <div class="btn-row" style="margin-top:6px">
+              <button class="btn btn-sm btn-outline" onclick="addSegment('line')">+ خط مستقیم</button>
+              <button class="btn btn-sm btn-outline" onclick="addSegment('arc')">+ قوس با زاویه دلخواه</button>
+            </div>
+          </div>
+          <div id="closedEditor" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <h3>۴. سوراخ‌های پیچ</h3>
+          <label class="checkbox-line" style="margin-bottom:10px">
+            <input type="checkbox" id="hEnabled" checked onchange="schedulePreview()" />
+            دارای سوراخ پیچ
+          </label>
+          <div id="holesInputs">
+            <div class="row">
+              <div><label>الگوی سوراخ‌کاری</label>
+                <select id="hLayout" onchange="resetHoleModeAndPreview()">
+                  <option value="both_edges" selected>دو سمت لبه‌ها (لبه داخلی و مقابل)</option>
+                  <option value="centerline">تک‌ردیف روی خط مرکزی</option>
+                </select>
+              </div>
+              <div><label>فاصله از لبه کناری به داخل (mm)</label><input id="hSideInset" type="number" value="5" min="2" step="0.5" onchange="resetHoleModeAndPreview()" /></div>
+            </div>
+            <div class="row-3">
+              <div><label>قطر سوراخ (mm)</label><select id="hDiam" onchange="schedulePreview()"></select></div>
+              <div><label>فاصله از دو سر قطعه (mm)</label><input id="hEdge" type="number" value="50" min="0" onchange="resetHoleModeAndPreview()" /></div>
+              <div><label>فاصله بین پیچ‌ها (mm)</label><input id="hSpacing" type="number" value="200" min="10" onchange="resetHoleModeAndPreview()" /></div>
+            </div>
+          </div>
+          <div id="holeConfirmBox" class="alert" style="display:none"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0" />
+          <label class="checkbox-line" style="margin-bottom:8px">
+            <input type="checkbox" id="cEnabled" onchange="schedulePreview()" />
+            افزودن طرح سوراخ آویز لوستر روی آکس وسط
+          </label>
+          <div id="cutoutInputs" style="display:none">
+            <div class="field"><label>انتخاب طرح آویز (تعریف‌شده در تنظیمات)</label><select id="cPreset" onchange="schedulePreview()"></select></div>
+            <div class="row-3">
+              <div><label>تعداد آویز</label><input id="cCount" type="number" value="2" min="0" onchange="schedulePreview()" /></div>
+              <div><label>یا فاصله (mm)</label><input id="cSpacing" type="number" value="0" min="0" placeholder="وقتی تعداد ۰ باشد" onchange="schedulePreview()" /></div>
+              <div><label>فاصله از سر (mm)</label><input id="cEdge" type="number" value="150" min="10" onchange="schedulePreview()" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>
+            <span>پیش‌نمایش زنده CAD (میلی‌متر)</span>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-outline" onclick="updatePreview()">بروزرسانی</button>
+              <button class="btn btn-sm btn-success" id="saveDrawingBtn" onclick="saveDrawing(false)">ذخیره در آرشیو</button>
+              <button class="btn btn-sm btn-outline" id="saveAsNewBtn" style="display:none" onclick="saveDrawing(true)">ذخیره به عنوان جدید</button>
+              <button class="btn btn-sm btn-danger" id="cancelEditDrawingBtn" style="display:none" onclick="cancelEditDrawing()">انصراف</button>
+            </div>
+          </h3>
+          <div id="editDrawingBanner" class="alert" style="display:none"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <span style="font-size:12px;color:var(--muted)">💡 اسکرول = زوم | درگ با موس = جابجایی | کلیک روی عدد نارنجی = ویرایش</span>
+            <div class="btn-row" style="align-items:center">
+              <span id="zoomLabel" style="font-size:12px;color:var(--muted)">100%</span>
+              <button class="btn btn-sm btn-outline" onclick="zoomPreview(0.75)">+</button>
+              <button class="btn btn-sm btn-outline" onclick="zoomPreview(1.33)">−</button>
+              <button class="btn btn-sm btn-outline" onclick="resetPreviewZoom()">ریست نما</button>
+            </div>
+          </div>
+          <div id="previewError" class="alert error" style="display:none"></div>
+          <div class="preview-box" id="previewBox" style="cursor:grab;user-select:none">در حال بارگذاری پیش‌نمایش...</div>
+          <div class="stats">
+            <div class="stat"><small>طول خط مرکزی</small><strong id="stCenter">-</strong></div>
+            <div class="stat"><small>طول لبه بیرونی</small><strong id="stOuter">-</strong></div>
+            <div class="stat"><small>تعداد سوراخ پیچ</small><strong id="stHoles">-</strong></div>
+            <div class="stat"><small>فاصله واقعی پیچ‌ها</small><strong id="stHoleGap">-</strong></div>
+          </div>
+          <div id="savedExportBar" class="alert ok" style="display:none;margin-top:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <span id="savedMsg"></span>
+              <div class="btn-row" id="savedLinks"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ARCHIVE -->
+  <section id="tab-archive" class="tab">
+    <div class="card">
+      <h3>آرشیو نقشه‌های مشتریان</h3>
+      <div class="row-3" style="max-width:720px">
+        <input id="archSearch" placeholder="جستجو نام مشتری، کد یا نام نقشه..." oninput="loadArchive(1)" />
+        <select id="archStatus" onchange="loadArchive(1)">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="draft">پیش‌نویس</option>
+          <option value="approved">تایید مشتری</option>
+          <option value="cut">برش‌خورده</option>
+        </select>
+        <button class="btn btn-outline" onclick="loadArchive(1)">جستجو</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>کد</th><th>مشتری</th><th>نام نقشه</th><th>عرض</th><th>تعداد</th><th>وضعیت</th><th>کاربر</th><th>خروجی‌ها</th><th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="archiveBody"></tbody>
+        </table>
+      </div>
+      <div id="archPager" class="btn-row" style="margin-top:12px;justify-content:space-between;align-items:center"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NESTING -->
+  <section id="tab-nesting" class="tab">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>۱. تنظیمات ورق برش لیزر</h3>
+          <div class="field"><label>نام شیت / سفارش</label><input id="nName" value="شیت برش لیزر" /></div>
+          <div class="field"><label>انتخاب ورق استاندارد</label><select id="nSheetPreset" onchange="applySheetPreset()"></select></div>
+          <div class="row-3">
+            <div><label>طول ورق (mm)</label><input id="nW" type="number" value="2400" /></div>
+            <div><label>عرض ورق (mm)</label><input id="nH" type="number" value="1200" /></div>
+            <div><label>خط تقسیم X (اختیاری)</label><input id="nSplitX" type="number" value="1800" placeholder="مثلاً 1800" /></div>
+          </div>
+          <div class="row">
+            <div><label>حاشیه دور ورق (mm)</label><input id="nMargin" type="number" value="10" /></div>
+            <div><label>فاصله برش بین قطعات (mm)</label><input id="nGap" type="number" value="4" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>۲. انتخاب نقشه‌ها و تنظیمات خرد کردن هر نقشه</h3>
+          <div id="editNestBanner" class="alert" style="display:none"></div>
+          <div id="nestPicker" style="max-height:460px;overflow-y:auto"></div>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn" id="optNestBtn" style="flex:1" onclick="optimizeNesting()">۱. محاسبه و پیشنهاد بهینه (پیش‌نمایش)</button>
+            <button class="btn btn-success" id="runNestBtn" onclick="runNesting(false)">۲. ذخیره شیت‌بندی</button>
+            <button class="btn btn-outline" id="runNestNewBtn" style="display:none" onclick="runNesting(true)">ذخیره به عنوان جدید</button>
+            <button class="btn btn-danger" id="cancelEditNestBtn" style="display:none" onclick="cancelEditNest()">انصراف</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>۳. افزودن فایل‌های DXF (در کنار نقشه‌های آرشیو)</h3>
+          <div class="field">
+            <label>انتخاب یک یا چند فایل DXF (هر فایل می‌تواند چند قطعه جداگانه داشته باشد)</label>
+            <input id="multiDxfInput" type="file" accept=".dxf" multiple onchange="addNestDxfFiles(this)" />
+          </div>
+          <div id="nestDxfList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>
+            <span>خروجی شیت چیده‌شده</span>
+            <div class="btn-row" id="nestExportBtns"></div>
+          </h3>
+          <div id="nestError" class="alert error" style="display:none"></div>
+          <div id="nestPlanBox" style="display:none;margin-bottom:12px"></div>
+          <div class="stats" id="nestStats" style="display:none;margin-bottom:12px">
+            <div class="stat"><small>تعداد ورق</small><strong id="nsCount">-</strong></div>
+            <div class="stat"><small>درصد پرت کل ورق</small><strong id="nsWaste">-</strong></div>
+          </div>
+          <div id="nestSvgs">برای شروع، نقشه‌ها را انتخاب کرده و دکمه «محاسبه و پیشنهاد بهینه» را بزنید.</div>
+        </div>
+
+        <div class="card">
+          <h3>تاریخچه آخرین شیت‌های چیده‌شده</h3>
+          <table>
+            <thead><tr><th>شناسه</th><th>نام</th><th>ابعاد ورق</th><th>تعداد ورق</th><th>پرت</th><th>خروجی</th><th>عملیات</th></tr></thead>
+            <tbody id="nestJobsBody"></tbody>
+          </table>
+          <div id="nestJobsPager" class="btn-row" style="margin-top:12px;justify-content:space-between;align-items:center"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETTINGS & MULTI-LLM -->
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h3>تعریف و مدیریت مدل‌های هوش مصنوعی (Multi-LLM)</h3>
+      <div class="row-3">
+        <div><label>نام نمایشی</label><input id="llmName" placeholder="مثلاً Gemini Flash یا Ollama محلی" /></div>
+        <div><label>آدرس سرور (Base URL)</label><input id="llmUrl" placeholder="https://api.openai.com/v1" /></div>
+        <div><label>نام مدل (Model)</label><input id="llmModel" placeholder="gpt-4o-mini" /></div>
+      </div>
+      <div class="row">
+        <div><label>کلید API (برای مدل لوکال می‌تواند خالی باشد)</label><input id="llmKey" type="password" placeholder="sk-..." /></div>
+        <div style="display:flex;align-items:end;gap:10px">
+          <label class="checkbox-line" style="margin-bottom:8px"><input type="checkbox" id="llmDefault" /> پیش‌فرض</label>
+          <button class="btn" onclick="addLlm()">افزودن LLM</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>نام</th><th>Base URL</th><th>مدل</th><th>کلید</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody id="llmBody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>عرض‌های ثابت تسمه (mm)</h3>
+        <div class="row">
+          <input id="pWidthVal" type="number" placeholder="مثلاً 65" />
+          <button class="btn btn-sm" onclick="addPreset('width')">افزودن عرض</button>
+        </div>
+        <div id="listWidth"></div>
+      </div>
+
+      <div class="card">
+        <h3>قطر سوراخ‌های پیچ (mm)</h3>
+        <div class="row">
+          <input id="pHoleVal" type="number" step="0.5" placeholder="مثلاً 4.5" />
+          <button class="btn btn-sm" onclick="addPreset('hole')">افزودن قطر</button>
+        </div>
+        <div id="listHole"></div>
+      </div>
+
+      <div class="card">
+        <h3>ابعاد ورق‌های برش لیزر</h3>
+        <div class="field"><input id="pSheetName" placeholder="نام (مثلاً ورق ۳۰۰۰×۱۵۰۰)" /></div>
+        <div class="row-3">
+          <input id="pSheetW" type="number" placeholder="طول mm" />
+          <input id="pSheetH" type="number" placeholder="عرض mm" />
+          <input id="pSheetSplit" type="number" placeholder="تقسیم X" />
+        </div>
+        <button class="btn btn-sm" style="margin-bottom:10px" onclick="addPreset('sheet')">افزودن ورق</button>
+        <div id="listSheet"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>کتابخانه طرح سوراخ آویز لوستر (فایل DXF)</h3>
+      <div class="row-3">
+        <div><label>نام طرح آویز</label><input id="pCutoutName" placeholder="مثلاً سوراخ کلیدی سیم آویز" /></div>
+        <div><label>فایل DXF طرح سوراخ</label><input id="pCutoutFile" type="file" accept=".dxf" /></div>
+        <div style="display:flex;align-items:end"><button class="btn" onclick="uploadCutoutPreset()">ذخیره طرح آویز</button></div>
+      </div>
+      <div id="listCutout"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TOKEN USAGE -->
+  <section id="tab-usage" class="tab">
+    <div class="card">
+      <h3>فیلتر بازه تاریخی و نمودار مصرف توکن</h3>
+      <div class="row-3" style="max-width:760px">
+        <div><label>از تاریخ</label><input id="uFrom" type="date" /></div>
+        <div><label>تا تاریخ</label><input id="uTo" type="date" /></div>
+        <div style="display:flex;align-items:end;gap:8px">
+          <button class="btn" onclick="loadUsage(1)">اعمال بازه</button>
+          <button class="btn btn-outline" onclick="document.getElementById('uFrom').value='';document.getElementById('uTo').value='';loadUsage(1)">همه</button>
+        </div>
+      </div>
+      <div id="usageChart" style="margin-top:14px;min-height:190px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px"></div>
+    </div>
+
+    <div class="stats" style="margin-bottom:16px">
+      <div class="stat"><small>کل درخواست‌های AI</small><strong id="uCalls">0</strong></div>
+      <div class="stat"><small>توکن ورودی (Prompt)</small><strong id="uPrompt">0</strong></div>
+      <div class="stat"><small>توکن خروجی (Completion)</small><strong id="uComp">0</strong></div>
+      <div class="stat"><small>مجموع کل توکن‌ها</small><strong id="uTotal">0</strong></div>
+    </div>
+    <div class="card">
+      <h3>گزارش مصرف توکن به تفکیک هر LLM</h3>
+      <table>
+        <thead><tr><th>نام LLM</th><th>مدل</th><th>تعداد درخواست</th><th>توکن ورودی</th><th>توکن خروجی</th><th>مجموع توکن</th></tr></thead>
+        <tbody id="usageByProvider"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>ریز آخرین درخواست‌های ثبت‌شده</h3>
+      <table>
+        <thead><tr><th>زمان (UTC)</th><th>کاربر</th><th>LLM</th><th>مدل</th><th>عملیات</th><th>ورودی</th><th>خروجی</th><th>جمع</th></tr></thead>
+        <tbody id="usageRecent"></tbody>
+      </table>
+      <div id="usagePager" class="btn-row" style="margin-top:12px;justify-content:space-between;align-items:center"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: USERS & SECURITY -->
+  <section id="tab-users" class="tab">
+    <div class="card">
+      <h3>قفل امنیتی و رمز ورود به برنامه</h3>
+      <label class="checkbox-line">
+        <input type="checkbox" id="authToggle" onchange="toggleAuth()" />
+        <strong>فعال‌سازی رمز عبور برای ورود به برنامه</strong>
+      </label>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">
+        وقتی غیرفعال باشد برنامه مستقیم بدون رمز باز می‌شود. در صورت فعال‌سازی، کاربر پیش‌فرض مدیر: <code>admin</code> و رمز عبور: <code>admin123</code> (توصیه می‌شود رمز را تغییر دهید).
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>تعریف کاربر جدید</h3>
+      <div class="row-3">
+        <div><label>نام کاربری (انگلیسی)</label><input id="uUsername" placeholder="ali" /></div>
+        <div><label>نام نمایشی</label><input id="uDisplay" placeholder="علی رضایی" /></div>
+        <div><label>رمز عبور (حداقل ۴ کاراکتر)</label><input id="uPass" type="password" /></div>
+      </div>
+      <div class="row">
+        <div><label>نقش کاربر</label>
+          <select id="uRole">
+            <option value="operator">اپراتور (طراحی، آرشیو و چیدمان)</option>
+            <option value="admin">مدیر سیستم (دسترسی کامل)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end"><button class="btn" onclick="createUser()">افزودن کاربر</button></div>
+      </div>
+      <table>
+        <thead><tr><th>نام کاربری</th><th>نام نمایشی</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- SPLIT PREVIEW MODAL -->
+<div class="modal-bg" id="splitPreviewModal">
+  <div class="modal" style="width:760px;max-width:95vw;max-height:88vh;overflow-y:auto">
+    <h3 style="margin-top:0" id="spModalTitle">پیش‌نمایش تقسیم‌بندی نقشه</h3>
+    <div id="spModalNote" class="alert ok" style="display:none"></div>
+    <div id="spModalParts" class="grid-3" style="margin:12px 0"></div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-outline" onclick="closeSplitPreview()">بستن و ویرایش تنظیمات</button>
+      <button class="btn btn-success" onclick="confirmSplitPreview()">✓ تایید برای استفاده در چیدمان</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <h3 style="margin-top:0">ورود به سیستم نور خطی CAD</h3>
+    <div id="loginErr" class="alert error" style="display:none"></div>
+    <div class="field"><label>نام کاربری</label><input id="lUser" value="admin" /></div>
+    <div class="field"><label>رمز عبور</label><input id="lPass" type="password" onkeydown="if(event.key==='Enter') doLogin()" /></div>
+    <button class="btn" style="width:100%" onclick="doLogin()">ورود</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  auth: { auth_enabled: false, authenticated: true, user: null, oda_available: false },
+  presets: [],
+  llms: [],
+  drawings: [],
+  pickerDrawings: [],
+  editingDrawingId: null,
+  editingNestJobId: null,
+  archPage: 1,
+  nestPage: 1,
+  usagePage: 1,
+  nestConfig: {}, // drawing_id -> { selected, quantity, split_mode, ... }
+  nestDxfFiles: [], // [{ filename, dxf_text, part_count, quantity, numbering }]
+  previewingNestDrawingId: null,
+  segments: [
+    { type: 'line', length_mm: 200 },
+    { type: 'arc', angle_deg: 90, arc_length_mm: 393, direction: 'left', arc_ref: 'outer' },
+    { type: 'line', length_mm: 200 },
+  ],
+  holeMode: 'ask',
+  customSpacing: null,
+  lastSavedId: null,
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  if (res.status === 401) {
+    document.getElementById('loginModal').classList.add('open');
+    throw new Error('نیاز به ورود');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || 'خطا در ارتباط با سرور');
+  return data;
+}
+
+document.querySelectorAll('#mainNav button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'archive') loadArchive(state.archPage);
+    if (btn.dataset.tab === 'nesting') { loadPickerDrawings().then(renderNestPicker); loadNestJobs(state.nestPage); }
+    if (btn.dataset.tab === 'usage') loadUsage(state.usagePage);
+    if (btn.dataset.tab === 'users') loadUsers();
+  };
+});
+
+async function initApp() {
+  const st = await api('/api/auth/status');
+  state.auth = st;
+  document.getElementById('authToggle').checked = st.auth_enabled;
+  if (st.user) {
+    document.getElementById('userLabel').textContent = `${st.user.display_name} (${st.user.username})`;
+    document.getElementById('logoutBtn').style.display = st.auth_enabled ? 'inline-flex' : 'none';
+  }
+  if (st.auth_enabled && !st.authenticated) {
+    document.getElementById('loginModal').classList.add('open');
+    return;
+  }
+  document.getElementById('loginModal').classList.remove('open');
+  await Promise.all([loadPresets(), loadLlms(), loadArchive()]);
+  renderSegments();
+  updatePreview();
+}
+
+async function doLogin() {
+  const err = document.getElementById('loginErr');
+  err.style.display = 'none';
+  try {
+    await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: document.getElementById('lUser').value, password: document.getElementById('lPass').value }),
+    });
+    await initApp();
+    toast('ورود با موفقیت انجام شد');
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+  }
+}
+
+async function logout() {
+  await api('/api/auth/logout', { method: 'POST' });
+  location.reload();
+}
+
+// ---------------- Presets ----------------
+async function loadPresets() {
+  state.presets = await api('/api/presets');
+  const widths = state.presets.filter(p => p.category === 'width');
+  const holes = state.presets.filter(p => p.category === 'hole');
+  const sheets = state.presets.filter(p => p.category === 'sheet');
+  const cutouts = state.presets.filter(p => p.category === 'cutout');
+
+  const wSel = document.getElementById('dWidth');
+  wSel.innerHTML = widths.map(p => `<option value="${p.value.width_mm}">${p.name}</option>`).join('');
+  wSel.onchange = schedulePreview;
+
+  const hSel = document.getElementById('hDiam');
+  hSel.innerHTML = holes.map(p => `<option value="${p.value.diameter_mm}">${p.name}</option>`).join('');
+
+  const cSel = document.getElementById('cPreset');
+  cSel.innerHTML = cutouts.length
+    ? cutouts.map(p => `<option value="${p.id}">${p.name} (${p.value.width_mm}×${p.value.height_mm}mm)</option>`).join('')
+    : '<option value="">ابتدا در تنظیمات یک فایل DXF آویز ذخیره کنید</option>';
+
+  const sSel = document.getElementById('nSheetPreset');
+  sSel.innerHTML = sheets.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  applySheetPreset();
+
+  document.getElementById('listWidth').innerHTML = widths.map(p =>
+    `<div class="seg-item" style="display:flex;justify-content:space-between;align-items:center"><span>${p.name}</span><button class="btn btn-sm btn-danger" onclick="delPreset(${p.id})">حذف</button></div>`
+  ).join('');
+  document.getElementById('listHole').innerHTML = holes.map(p =>
+    `<div class="seg-item" style="display:flex;justify-content:space-between;align-items:center"><span>${p.name}</span><button class="btn btn-sm btn-danger" onclick="delPreset(${p.id})">حذف</button></div>`
+  ).join('');
+  document.getElementById('listSheet').innerHTML = sheets.map(p =>
+    `<div class="seg-item" style="display:flex;justify-content:space-between;align-items:center"><span>${p.name} (${p.value.width_mm}×${p.value.height_mm})</span><button class="btn btn-sm btn-danger" onclick="delPreset(${p.id})">حذف</button></div>`
+  ).join('');
+  document.getElementById('listCutout').innerHTML = cutouts.map(p =>
+    `<div class="seg-item" style="display:flex;justify-content:space-between;align-items:center"><span><strong>${p.name}</strong> (${p.value.width_mm}×${p.value.height_mm} mm)</span><button class="btn btn-sm btn-danger" onclick="delPreset(${p.id})">حذف</button></div>`
+  ).join('') || '<div style="font-size:12px;color:var(--muted)">هنوز طرح آویزی ذخیره نشده است.</div>';
+}
+
+async function uploadCutoutPreset() {
+  const name = document.getElementById('pCutoutName').value.trim();
+  const file = document.getElementById('pCutoutFile').files[0];
+  if (!name || !file) return toast('نام طرح و فایل DXF الزامی است');
+  try {
+    const dxf_text = await file.text();
+    await api('/api/presets/cutout', { method: 'POST', body: JSON.stringify({ name, dxf_text }) });
+    document.getElementById('pCutoutName').value = '';
+    document.getElementById('pCutoutFile').value = '';
+    await loadPresets();
+    toast('طرح سوراخ آویز ذخیره شد');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function applySheetPreset() {
+  const id = Number(document.getElementById('nSheetPreset').value);
+  const p = state.presets.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('nW').value = p.value.width_mm;
+  document.getElementById('nH').value = p.value.height_mm;
+  document.getElementById('nSplitX').value = p.value.split_x_mm || '';
+  document.getElementById('nMargin').value = p.value.margin_mm ?? 10;
+  document.getElementById('nGap').value = p.value.gap_mm ?? 4;
+}
+
+async function addPreset(cat) {
+  let name = '', value = {};
+  if (cat === 'width') {
+    const v = Number(document.getElementById('pWidthVal').value);
+    if (!v) return;
+    name = `عرض ${v} میلی‌متر`; value = { width_mm: v };
+    document.getElementById('pWidthVal').value = '';
+  } else if (cat === 'hole') {
+    const v = Number(document.getElementById('pHoleVal').value);
+    if (!v) return;
+    name = `سوراخ پیچ ${v} میلی‌متر`; value = { diameter_mm: v };
+    document.getElementById('pHoleVal').value = '';
+  } else {
+    const w = Number(document.getElementById('pSheetW').value);
+    const h = Number(document.getElementById('pSheetH').value);
+    const sx = Number(document.getElementById('pSheetSplit').value) || null;
+    if (!w || !h) return;
+    name = document.getElementById('pSheetName').value.trim() || `ورق ${w}×${h}`;
+    value = { width_mm: w, height_mm: h, split_x_mm: sx, margin_mm: 10, gap_mm: 4 };
+    document.getElementById('pSheetName').value = '';
+  }
+  await api('/api/presets', { method: 'POST', body: JSON.stringify({ category: cat, name, value }) });
+  await loadPresets();
+  toast('ذخیره شد');
+}
+
+async function delPreset(id) {
+  await api('/api/presets/' + id, { method: 'DELETE' });
+  await loadPresets();
+}
+
+// ---------------- Multi-LLM ----------------
+async function loadLlms() {
+  state.llms = await api('/api/llms');
+  const sel = document.getElementById('dLlmSelect');
+  sel.innerHTML = state.llms.length
+    ? state.llms.map(l => `<option value="${l.id}">${l.name} (${l.model})${l.is_default ? ' ★' : ''}</option>`).join('')
+    : '<option value="">ابتدا در تب تنظیمات یک LLM تعریف کنید</option>';
+
+  document.getElementById('llmBody').innerHTML = state.llms.map(l => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td dir="ltr" style="text-align:left;font-size:12px">${l.base_url}</td>
+      <td>${l.model}</td>
+      <td>${l.has_api_key ? 'ثبت شده' : 'بدون کلید'}</td>
+      <td>${l.is_default ? '<span class="badge badge-approved">پیش‌فرض</span>' : ''}</td>
+      <td class="btn-row">
+        <button class="btn btn-sm btn-outline" onclick="testLlm(${l.id})">تست</button>
+        ${!l.is_default ? `<button class="btn btn-sm btn-outline" onclick="setDefaultLlm(${l.id})">پیش‌فرض</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="delLlm(${l.id})">حذف</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">هنوز مدلی تعریف نشده است.</td></tr>';
+}
+
+async function addLlm() {
+  const payload = {
+    name: document.getElementById('llmName').value,
+    base_url: document.getElementById('llmUrl').value,
+    model: document.getElementById('llmModel').value,
+    api_key: document.getElementById('llmKey').value,
+    is_default: document.getElementById('llmDefault').checked,
+  };
+  if (!payload.name || !payload.base_url || !payload.model) return toast('نام، آدرس و نام مدل الزامی است');
+  await api('/api/llms', { method: 'POST', body: JSON.stringify(payload) });
+  document.getElementById('llmName').value = '';
+  document.getElementById('llmKey').value = '';
+  await loadLlms();
+  toast('LLM اضافه شد');
+}
+
+async function setDefaultLlm(id) {
+  await api('/api/llms/' + id, { method: 'PATCH', body: JSON.stringify({ is_default: true }) });
+  await loadLlms();
+}
+
+async function delLlm(id) {
+  await api('/api/llms/' + id, { method: 'DELETE' });
+  await loadLlms();
+}
+
+async function testLlm(id) {
+  toast('در حال تست اتصال...');
+  try {
+    const res = await api(`/api/llms/${id}/test`, { method: 'POST' });
+    toast(`اتصال موفق! پاسخ: ${res.reply} (توکن: ${res.usage.total_tokens})`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// ---------------- Designer ----------------
+function onShapeChange() {
+  const shape = document.getElementById('dShape').value;
+  document.getElementById('chainEditor').style.display = shape === 'chain' ? 'block' : 'none';
+  document.getElementById('addSegBtn').style.display = shape === 'chain' ? 'inline-flex' : 'none';
+  const closed = document.getElementById('closedEditor');
+  closed.style.display = shape === 'chain' ? 'none' : 'block';
+  if (shape === 'rounded_rect') {
+    closed.innerHTML = `<div class="row-3">
+      <div><label>طول قاب (mm)</label><input id="cLen" type="number" value="900" onchange="schedulePreview()"/></div>
+      <div><label>عرض قاب (mm)</label><input id="cHeight" type="number" value="900" onchange="schedulePreview()"/></div>
+      <div><label>شعاع گوشه بیرونی (mm)</label><input id="cCR" type="number" value="250" onchange="schedulePreview()"/></div>
+    </div>`;
+  } else if (shape === 'stadium') {
+    closed.innerHTML = `<div class="row">
+      <div><label>طول کل (mm)</label><input id="cLen" type="number" value="1200" onchange="schedulePreview()"/></div>
+      <div><label>عرض کل (mm)</label><input id="cWidth" type="number" value="500" onchange="schedulePreview()"/></div>
+    </div>`;
+  } else if (shape === 'ring') {
+    closed.innerHTML = `<div class="row">
+      <div><label>قطر بیرونی (mm)</label><input id="cDiam" type="number" value="800" onchange="schedulePreview()"/></div>
+      <div><label>تعداد تکه تقسیم (Splits)</label><input id="cSplits" type="number" value="4" min="1" max="12" onchange="schedulePreview()"/></div>
+    </div>`;
+  }
+  resetHoleModeAndPreview();
+}
+
+function addSegment(type) {
+  if (type === 'line') state.segments.push({ type: 'line', length_mm: 200 });
+  else state.segments.push({ type: 'arc', angle_deg: 35, arc_length_mm: 750, direction: 'left', arc_ref: 'center' });
+  renderSegments();
+  resetHoleModeAndPreview();
+}
+
+function removeSegment(i) {
+  state.segments.splice(i, 1);
+  renderSegments();
+  resetHoleModeAndPreview();
+}
+
+function renderSegments() {
+  const box = document.getElementById('segmentsList');
+  box.innerHTML = state.segments.map((s, i) => {
+    if (s.type === 'line') {
+      return `<div class="seg-item">
+        <div class="seg-head"><span>بخش ${i+1}: خط مستقیم</span><button class="btn btn-sm btn-danger" onclick="removeSegment(${i})">×</button></div>
+        <div><label>طول خط (mm)</label><input type="number" value="${s.length_mm}" oninput="state.segments[${i}].length_mm=Number(this.value);resetHoleModeAndPreview()" /></div>
+      </div>`;
+    }
+    return `<div class="seg-item">
+      <div class="seg-head"><span>بخش ${i+1}: قوس منحنی</span><button class="btn btn-sm btn-danger" onclick="removeSegment(${i})">×</button></div>
+      <div class="row-3">
+        <div><label>زاویه (درجه)</label><input type="number" value="${s.angle_deg}" oninput="state.segments[${i}].angle_deg=Number(this.value);resetHoleModeAndPreview()" /></div>
+        <div><label>طول قوس (mm)</label><input type="number" value="${s.arc_length_mm || ''}" placeholder="یا شعاع" oninput="state.segments[${i}].arc_length_mm=Number(this.value);delete state.segments[${i}].radius_mm;resetHoleModeAndPreview()" /></div>
+        <div><label>شعاع (mm)</label><input type="number" value="${s.radius_mm || ''}" placeholder="اختیاری" oninput="state.segments[${i}].radius_mm=Number(this.value);delete state.segments[${i}].arc_length_mm;resetHoleModeAndPreview()" /></div>
+      </div>
+      <div class="row">
+        <div><label>جهت چرخش</label>
+          <select onchange="state.segments[${i}].direction=this.value;schedulePreview()">
+            <option value="left" ${s.direction!=='right'?'selected':''}>به چپ (پادساعتگرد)</option>
+            <option value="right" ${s.direction==='right'?'selected':''}>به راست (ساعتگرد)</option>
+          </select>
+        </div>
+        <div><label>مبنای قوس</label>
+          <select onchange="state.segments[${i}].arc_ref=this.value;resetHoleModeAndPreview()">
+            <option value="center" ${s.arc_ref==='center'?'selected':''}>خط مرکزی</option>
+            <option value="outer" ${s.arc_ref==='outer'?'selected':''}>لبه بیرونی</option>
+            <option value="inner" ${s.arc_ref==='inner'?'selected':''}>لبه داخلی</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildCurrentSpec() {
+  const shape = document.getElementById('dShape').value;
+  if (shape === 'chain') return { shape: 'chain', segments: state.segments };
+  if (shape === 'rounded_rect') return { shape: 'rounded_rect', length_mm: Number(document.getElementById('cLen').value), height_mm: Number(document.getElementById('cHeight').value), corner_radius_mm: Number(document.getElementById('cCR').value) };
+  if (shape === 'stadium') return { shape: 'stadium', length_mm: Number(document.getElementById('cLen').value), width_mm: Number(document.getElementById('cWidth').value) };
+  return { shape: 'ring', diameter_mm: Number(document.getElementById('cDiam').value), diameter_ref: 'outer', splits: Number(document.getElementById('cSplits').value) };
+}
+
+function buildHolesCfg() {
+  const cEnabled = document.getElementById('cEnabled').checked;
+  const cPresetId = Number(document.getElementById('cPreset').value);
+  const cPreset = state.presets.find(p => p.id === cPresetId);
+  return {
+    enabled: document.getElementById('hEnabled').checked,
+    hole_layout: document.getElementById('hLayout').value,
+    side_inset_mm: Number(document.getElementById('hSideInset').value || 5),
+    diameter_mm: Number(document.getElementById('hDiam').value || 4),
+    edge_offset_mm: Number(document.getElementById('hEdge').value || 50),
+    spacing_mm: Number(document.getElementById('hSpacing').value || 200),
+    spacing_mode: state.holeMode,
+    custom_spacing_mm: state.customSpacing,
+    cutout: cEnabled && cPreset ? {
+      enabled: true,
+      name: cPreset.name,
+      primitives: cPreset.value.primitives,
+      count: Number(document.getElementById('cCount').value || 0),
+      spacing_mm: Number(document.getElementById('cSpacing').value || 0),
+      edge_offset_mm: Number(document.getElementById('cEdge').value || 150),
+    } : { enabled: false },
+  };
+}
+
+function resetHoleModeAndPreview() {
+  state.holeMode = 'ask';
+  state.customSpacing = null;
+  schedulePreview();
+}
+
+function schedulePreview() {
+  document.getElementById('holesInputs').style.display = document.getElementById('hEnabled').checked ? 'block' : 'none';
+  document.getElementById('cutoutInputs').style.display = document.getElementById('cEnabled').checked ? 'block' : 'none';
+  clearTimeout(window._pt);
+  window._pt = setTimeout(updatePreview, 180);
+}
+
+async function importAxisDxf(autoSmooth) {
+  const file = document.getElementById('axisFile').files[0];
+  if (!file) return toast('ابتدا فایل DXF آکس را انتخاب کنید');
+  const box = document.getElementById('axisIssuesBox');
+  try {
+    const dxf_text = await file.text();
+    const res = await api('/api/design/import-axis', {
+      method: 'POST',
+      body: JSON.stringify({
+        dxf_text,
+        width_mm: Number(document.getElementById('dWidth').value || 54),
+        auto_smooth: autoSmooth,
+        axis_ref: document.getElementById('axisRef').value,
+      }),
+    });
+    document.getElementById('dShape').value = res.spec.shape || 'chain';
+    onShapeChange();
+    if (res.spec.shape === 'chain') {
+      state.segments = res.spec.segments;
+      renderSegments();
+    } else if (res.spec.shape === 'ring') {
+      document.getElementById('cDiam').value = res.spec.diameter_mm;
+      document.getElementById('cSplits').value = res.spec.splits || 4;
+    }
+    if (res.has_fixable_issues && !autoSmooth) {
+      box.style.display = 'block';
+      box.innerHTML = `<div style="margin-bottom:6px"><strong>${res.summary}</strong></div>`
+        + res.issues.map(it => `<div style="font-size:12px">• ${it.message}</div>`).join('')
+        + `<div style="margin-top:8px"><button class="btn btn-sm btn-success" onclick="importAxisDxf(true)">اعمال اصلاح خودکار شکست‌ها (قوس نرم)</button></div>`;
+    } else {
+      box.style.display = 'block';
+      box.className = 'alert ok';
+      box.textContent = autoSmooth ? 'اصلاح شکست‌ها با قوس نرم انجام شد و نقشه بروزرسانی شد.' : res.summary;
+    }
+    resetHoleModeAndPreview();
+    toast('آکس با موفقیت بارگذاری شد');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function bindSvgEditHandlers() {
+  document.querySelectorAll('#previewBox .editable-dim').forEach(el => {
+    el.onclick = () => {
+      const kind = el.dataset.kind;
+      const segIdx = Number(el.dataset.seg);
+      if (kind === 'width') {
+        const cur = Number(document.getElementById('dWidth').value || 54);
+        const nv = prompt('عرض جدید تسمه (میلی‌متر):', cur);
+        if (nv && Number(nv) > 0) {
+          const sel = document.getElementById('dWidth');
+          let opt = Array.from(sel.options).find(o => Number(o.value) === Number(nv));
+          if (!opt) {
+            opt = new Option(`عرض ${nv} میلی‌متر (سفارشی)`, nv);
+            sel.add(opt);
+          }
+          sel.value = nv;
+          resetHoleModeAndPreview();
+        }
+        return;
+      }
+      if (document.getElementById('dShape').value !== 'chain' || segIdx < 0 || !state.segments[segIdx]) return;
+      const seg = state.segments[segIdx];
+      if (seg.type === 'line') {
+        const nv = prompt(`طول جدید خط مستقیم بخش ${segIdx + 1} (میلی‌متر):`, seg.length_mm);
+        if (nv && Number(nv) > 0) {
+          seg.length_mm = Number(nv);
+          renderSegments();
+          resetHoleModeAndPreview();
+        }
+      } else if (seg.type === 'arc') {
+        const na = prompt(`زاویه جدید قوس بخش ${segIdx + 1} (درجه):`, seg.angle_deg);
+        if (na && Number(na) > 0) seg.angle_deg = Number(na);
+        const curLen = seg.arc_length_mm || seg.radius_mm || 300;
+        const label = seg.radius_mm ? 'شعاع جدید (mm)' : 'طول قوس جدید (mm)';
+        const nl = prompt(`${label} برای بخش ${segIdx + 1}:`, curLen);
+        if (nl && Number(nl) > 0) {
+          if (seg.radius_mm) seg.radius_mm = Number(nl);
+          else seg.arc_length_mm = Number(nl);
+        }
+        renderSegments();
+        resetHoleModeAndPreview();
+      }
+    };
+  });
+}
+
+const svgZoomState = { svg: null, orig: null, vb: null, drag: null, bound: false };
+
+function _applySvgViewBox() {
+  if (!svgZoomState.svg || !svgZoomState.vb) return;
+  const { x, y, w, h } = svgZoomState.vb;
+  svgZoomState.svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  const pct = Math.round((svgZoomState.orig.w / w) * 100);
+  const lbl = document.getElementById('zoomLabel');
+  if (lbl) lbl.textContent = pct + '%';
+}
+
+function zoomPreview(factor, clientX = null, clientY = null) {
+  if (!svgZoomState.svg || !svgZoomState.vb) return;
+  const { svg, orig, vb } = svgZoomState;
+  const newW = Math.max(orig.w / 40, Math.min(orig.w * 5, vb.w * factor));
+  const actualFactor = newW / vb.w;
+  const newH = vb.h * actualFactor;
+
+  let rx = 0.5, ry = 0.5;
+  if (clientX !== null && clientY !== null) {
+    const rect = svg.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      rx = (clientX - rect.left) / rect.width;
+      ry = (clientY - rect.top) / rect.height;
+    }
+  }
+  vb.x += (vb.w - newW) * rx;
+  vb.y += (vb.h - newH) * ry;
+  vb.w = newW;
+  vb.h = newH;
+  _applySvgViewBox();
+}
+
+function resetPreviewZoom() {
+  if (!svgZoomState.orig) return;
+  svgZoomState.vb = { ...svgZoomState.orig };
+  _applySvgViewBox();
+}
+
+function initSvgPanZoom() {
+  const box = document.getElementById('previewBox');
+  const svg = box.querySelector('svg');
+  if (!svg) return;
+  const parts = (svg.getAttribute('viewBox') || '0 0 1000 1000').trim().split(/\s+/).map(Number);
+  svgZoomState.svg = svg;
+  svgZoomState.orig = { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+  svgZoomState.vb = { ...svgZoomState.orig };
+  _applySvgViewBox();
+
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomPreview(e.deltaY < 0 ? 0.85 : 1.18, e.clientX, e.clientY);
+  }, { passive: false });
+
+  svg.addEventListener('dblclick', e => {
+    if (e.target.closest('.editable-dim')) return;
+    resetPreviewZoom();
+  });
+
+  svg.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('.editable-dim')) return;
+    svgZoomState.drag = { sx: e.clientX, sy: e.clientY, vx: svgZoomState.vb.x, vy: svgZoomState.vb.y };
+    box.style.cursor = 'grabbing';
+  });
+
+  if (!svgZoomState.bound) {
+    svgZoomState.bound = true;
+    window.addEventListener('mousemove', e => {
+      const d = svgZoomState.drag;
+      if (!d || !svgZoomState.svg) return;
+      const rect = svgZoomState.svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const scale = Math.max(svgZoomState.vb.w / rect.width, svgZoomState.vb.h / rect.height);
+      svgZoomState.vb.x = d.vx - (e.clientX - d.sx) * scale;
+      svgZoomState.vb.y = d.vy - (e.clientY - d.sy) * scale;
+      _applySvgViewBox();
+    });
+    window.addEventListener('mouseup', () => {
+      if (!svgZoomState.drag) return;
+      svgZoomState.drag = null;
+      const b = document.getElementById('previewBox');
+      if (b) b.style.cursor = 'grab';
+    });
+  }
+}
+
+async function updatePreview() {
+  const errBox = document.getElementById('previewError');
+  const confirmBox = document.getElementById('holeConfirmBox');
+  errBox.style.display = 'none';
+  try {
+    const res = await api('/api/design/preview', {
+      method: 'POST',
+      body: JSON.stringify({
+        spec: buildCurrentSpec(),
+        width_mm: Number(document.getElementById('dWidth').value || 54),
+        holes: buildHolesCfg(),
+      }),
+    });
+    document.getElementById('previewBox').innerHTML = res.svg;
+    bindSvgEditHandlers();
+    initSvgPanZoom();
+    document.getElementById('stCenter').textContent = res.centerline_length_mm + ' mm';
+    document.getElementById('stOuter').textContent = res.outer_length_mm + ' mm';
+    document.getElementById('stHoles').textContent = res.hole_report.count ?? 0;
+    document.getElementById('stHoleGap').textContent = res.hole_report.actual_spacing_mm ? res.hole_report.actual_spacing_mm + ' mm' : '-';
+
+    if (res.hole_report.needs_confirmation) {
+      confirmBox.style.display = 'block';
+      confirmBox.innerHTML = `
+        <div style="margin-bottom:8px">⚠️ ${res.hole_report.message}</div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-success" onclick="applyHoleMode('symmetric', ${res.hole_report.suggested_spacing_mm})">تایید فاصله متقارن (${res.hole_report.suggested_spacing_mm} mm)</button>
+          <button class="btn btn-sm btn-outline" onclick="applyHoleMode('exact', null)">اعمال گام ثابت خودم (${res.hole_report.requested_spacing_mm} mm)</button>
+        </div>`;
+    } else {
+      confirmBox.style.display = 'none';
+    }
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.style.display = 'block';
+  }
+}
+
+function applyHoleMode(mode, suggested) {
+  state.holeMode = mode;
+  if (mode === 'symmetric' && suggested) {
+    document.getElementById('hSpacing').value = suggested;
+  }
+  updatePreview();
+  toast(mode === 'symmetric' ? 'فاصله متقارن اعمال شد' : 'گام ثابت اعمال شد');
+}
+
+async function parseWithAI() {
+  const prompt = document.getElementById('dPrompt').value.trim();
+  if (!prompt) return toast('لطفاً توضیح قطعه را بنویسید');
+  const providerId = Number(document.getElementById('dLlmSelect').value) || null;
+  document.getElementById('aiTokenInfo').textContent = 'در حال تحلیل با هوش مصنوعی...';
+  try {
+    const res = await api('/api/design/parse', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, provider_id: providerId }),
+    });
+    const spec = res.spec;
+    document.getElementById('dShape').value = spec.shape || 'chain';
+    onShapeChange();
+    if (spec.shape === 'chain' && Array.isArray(spec.segments)) {
+      state.segments = spec.segments;
+      renderSegments();
+    } else if (spec.shape === 'rounded_rect') {
+      document.getElementById('cLen').value = spec.length_mm || 900;
+      document.getElementById('cHeight').value = spec.height_mm || 900;
+      document.getElementById('cCR').value = spec.corner_radius_mm || 250;
+    } else if (spec.shape === 'stadium') {
+      document.getElementById('cLen').value = spec.length_mm || 1200;
+      document.getElementById('cWidth').value = spec.width_mm || 500;
+    } else if (spec.shape === 'ring') {
+      document.getElementById('cDiam').value = spec.diameter_mm || 800;
+      document.getElementById('cSplits').value = spec.splits || 4;
+    }
+    if (spec.quantity) document.getElementById('dQty').value = spec.quantity;
+    if (!document.getElementById('dName').value && spec.notes) document.getElementById('dName').value = spec.notes;
+    document.getElementById('aiTokenInfo').textContent = `توکن مصرفی: ${res.usage.total_tokens} (${res.provider_name})`;
+    resetHoleModeAndPreview();
+    toast('نقشه با هوش مصنوعی ساخته شد');
+  } catch (e) {
+    document.getElementById('aiTokenInfo').textContent = '';
+    toast(e.message);
+  }
+}
+
+function renderPager(elId, page, totalPages, total, fnName) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = `
+    <span style="font-size:12px;color:var(--muted)">صفحه ${page} از ${totalPages} (مجموع: ${total})</span>
+    <div class="btn-row">
+      <button class="btn btn-sm btn-outline" ${page <= 1 ? 'disabled' : ''} onclick="${fnName}(${page - 1})">قبلی</button>
+      <button class="btn btn-sm btn-outline" ${page >= totalPages ? 'disabled' : ''} onclick="${fnName}(${page + 1})">بعدی</button>
+    </div>`;
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tabName));
+}
+
+function editDrawing(id) {
+  const d = state.drawings.find(x => x.id === id) || state.pickerDrawings.find(x => x.id === id);
+  if (!d) return;
+  state.editingDrawingId = d.id;
+  document.getElementById('dCustomer').value = d.customer_name;
+  document.getElementById('dName').value = d.name;
+  document.getElementById('dQty').value = d.quantity;
+
+  const wSel = document.getElementById('dWidth');
+  let opt = Array.from(wSel.options).find(o => Number(o.value) === Number(d.width_mm));
+  if (!opt) { opt = new Option(`عرض ${d.width_mm} میلی‌متر`, d.width_mm); wSel.add(opt); }
+  wSel.value = d.width_mm;
+
+  const spec = d.spec || { shape: 'chain', segments: [] };
+  document.getElementById('dShape').value = spec.shape || 'chain';
+  onShapeChange();
+  if (spec.shape === 'chain') {
+    state.segments = JSON.parse(JSON.stringify(spec.segments || []));
+    renderSegments();
+  } else if (spec.shape === 'rounded_rect') {
+    document.getElementById('cLen').value = spec.length_mm || 900;
+    document.getElementById('cHeight').value = spec.height_mm || 900;
+    document.getElementById('cCR').value = spec.corner_radius_mm || 250;
+  } else if (spec.shape === 'stadium') {
+    document.getElementById('cLen').value = spec.length_mm || 1200;
+    document.getElementById('cWidth').value = spec.width_mm || 500;
+  } else if (spec.shape === 'ring') {
+    document.getElementById('cDiam').value = spec.diameter_mm || 800;
+    document.getElementById('cSplits').value = spec.splits || 4;
+  }
+
+  const h = d.holes || {};
+  document.getElementById('hEnabled').checked = !!h.enabled;
+  if (h.hole_layout) document.getElementById('hLayout').value = h.hole_layout;
+  if (h.side_inset_mm != null) document.getElementById('hSideInset').value = h.side_inset_mm;
+  if (h.diameter_mm != null) document.getElementById('hDiam').value = h.diameter_mm;
+  if (h.edge_offset_mm != null) document.getElementById('hEdge').value = h.edge_offset_mm;
+  if (h.spacing_mm != null) document.getElementById('hSpacing').value = h.spacing_mm;
+  state.holeMode = h.spacing_mode || 'ask';
+
+  const co = h.cutout || {};
+  document.getElementById('cEnabled').checked = !!co.enabled;
+  if (co.count != null) document.getElementById('cCount').value = co.count;
+  if (co.spacing_mm != null) document.getElementById('cSpacing').value = co.spacing_mm;
+  if (co.edge_offset_mm != null) document.getElementById('cEdge').value = co.edge_offset_mm;
+
+  document.getElementById('editDrawingBanner').style.display = 'block';
+  document.getElementById('editDrawingBanner').textContent = `✏️ در حال ویرایش نقشه ${d.code} (${d.customer_name} - ${d.name})`;
+  document.getElementById('saveDrawingBtn').textContent = 'ذخیره تغییرات';
+  document.getElementById('saveAsNewBtn').style.display = 'inline-flex';
+  document.getElementById('cancelEditDrawingBtn').style.display = 'inline-flex';
+
+  switchTab('design');
+  schedulePreview();
+}
+
+function cancelEditDrawing() {
+  state.editingDrawingId = null;
+  document.getElementById('editDrawingBanner').style.display = 'none';
+  document.getElementById('saveDrawingBtn').textContent = 'ذخیره در آرشیو';
+  document.getElementById('saveAsNewBtn').style.display = 'none';
+  document.getElementById('cancelEditDrawingBtn').style.display = 'none';
+}
+
+async function saveDrawing(asNew = false) {
+  const customer = document.getElementById('dCustomer').value.trim();
+  const name = document.getElementById('dName').value.trim();
+  if (!customer || !name) return toast('نام مشتری و نام نقشه الزامی است');
+  const payload = {
+    name,
+    customer_name: customer,
+    width_mm: Number(document.getElementById('dWidth').value || 54),
+    quantity: Number(document.getElementById('dQty').value || 1),
+    spec: buildCurrentSpec(),
+    holes: buildHolesCfg(),
+  };
+  try {
+    let res;
+    if (state.editingDrawingId && !asNew) {
+      res = await api('/api/drawings/' + state.editingDrawingId, { method: 'PATCH', body: JSON.stringify(payload) });
+      toast('تغییرات نقشه ذخیره شد');
+    } else {
+      res = await api('/api/drawings', { method: 'POST', body: JSON.stringify(payload) });
+      toast('نقشه جدید در آرشیو ذخیره شد');
+    }
+    state.lastSavedId = res.id;
+    document.getElementById('savedExportBar').style.display = 'block';
+    document.getElementById('savedMsg').textContent = `نقشه با کد ${res.code} ذخیره شد.`;
+    document.getElementById('savedLinks').innerHTML = `
+      <a class="btn btn-sm" href="/api/drawings/${res.id}/export/dxf">دانلود DXF (اتوکد)</a>
+      ${state.auth.oda_available ? `<a class="btn btn-sm btn-outline" href="/api/drawings/${res.id}/export/dwg">دانلود DWG</a>` : ''}
+      <a class="btn btn-sm btn-outline" href="/api/drawings/${res.id}/export/pdf">دانلود PDF</a>
+      <a class="btn btn-sm btn-outline" href="/api/drawings/${res.id}/export/png">دانلود PNG</a>`;
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// ---------------- Archive ----------------
+async function loadArchive(page = 1) {
+  state.archPage = Math.max(1, page);
+  const q = encodeURIComponent(document.getElementById('archSearch')?.value || '');
+  const st = encodeURIComponent(document.getElementById('archStatus')?.value || '');
+  const res = await api(`/api/drawings?q=${q}&status=${st}&page=${state.archPage}&page_size=10`);
+  state.drawings = res.items;
+  document.getElementById('archiveBody').innerHTML = state.drawings.map(d => `
+    <tr>
+      <td><strong>${d.code}</strong></td>
+      <td>${d.customer_name}</td>
+      <td>${d.name}</td>
+      <td>${d.width_mm} mm</td>
+      <td>x${d.quantity}</td>
+      <td>
+        <select onchange="updateDrawingStatus(${d.id}, this.value)" style="width:auto;padding:4px 6px">
+          <option value="draft" ${d.status==='draft'?'selected':''}>پیش‌نویس</option>
+          <option value="approved" ${d.status==='approved'?'selected':''}>تایید مشتری</option>
+          <option value="cut" ${d.status==='cut'?'selected':''}>برش‌خورده</option>
+        </select>
+      </td>
+      <td>${d.created_by}</td>
+      <td class="btn-row">
+        <a class="btn btn-sm" href="/api/drawings/${d.id}/export/dxf">DXF</a>
+        <a class="btn btn-sm btn-outline" href="/api/drawings/${d.id}/export/pdf">PDF</a>
+        <a class="btn btn-sm btn-outline" href="/api/drawings/${d.id}/export/png">PNG</a>
+      </td>
+      <td class="btn-row">
+        <button class="btn btn-sm btn-outline" onclick="editDrawing(${d.id})">ویرایش</button>
+        <button class="btn btn-sm btn-danger" onclick="delDrawing(${d.id})">حذف</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9" style="color:var(--muted)">نقشه‌ای یافت نشد.</td></tr>';
+  renderPager('archPager', res.page, res.total_pages, res.total, 'loadArchive');
+}
+
+async function loadPickerDrawings() {
+  const res = await api('/api/drawings?page=1&page_size=100');
+  state.pickerDrawings = res.items;
+}
+
+async function updateDrawingStatus(id, status) {
+  await api('/api/drawings/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+  toast('وضعیت بروزرسانی شد');
+}
+
+async function delDrawing(id) {
+  if (!confirm('این نقشه حذف شود؟')) return;
+  await api('/api/drawings/' + id, { method: 'DELETE' });
+  if (state.editingDrawingId === id) cancelEditDrawing();
+  await loadArchive(state.archPage);
+}
+
+// ---------------- Nesting ----------------
+function getOrInitNestCfg(d) {
+  if (!state.nestConfig[d.id]) {
+    state.nestConfig[d.id] = {
+      selected: d.status === 'approved',
+      quantity: d.quantity || 1,
+      split_mode: 'none', // 'none' | 'system' | 'user_dxf'
+      split_parts: 0, // 0 = auto optimal by system
+      auto_split_oversized: true,
+      prefer_straight_cuts: true,
+      joint_allowance_mm: 0,
+      joint_notch_diam_mm: 0,
+      numbering: true,
+      dxf_text: null,
+      dxf_name: '',
+      confirmed: true,
+    };
+  }
+  return state.nestConfig[d.id];
+}
+
+function updateNestCfg(id, key, val, rerender = false) {
+  const cfg = state.nestConfig[id];
+  if (!cfg) return;
+  cfg[key] = val;
+  if (['split_mode', 'split_parts', 'auto_split_oversized', 'prefer_straight_cuts', 'joint_allowance_mm', 'joint_notch_diam_mm', 'dxf_text'].includes(key)) {
+    cfg.confirmed = (cfg.split_mode === 'none');
+  }
+  if (rerender) renderNestPicker();
+}
+
+async function onItemDxfPicked(id, inputEl) {
+  const file = inputEl.files[0];
+  if (!file) return;
+  const text = await file.text();
+  const cfg = state.nestConfig[id];
+  cfg.dxf_text = text;
+  cfg.dxf_name = file.name;
+  cfg.confirmed = false;
+  renderNestPicker();
+  toast(`فایل ${file.name} بارگذاری شد؛ لطفاً پیش‌نمایش و تایید را بزنید`);
+}
+
+function renderNestPicker(selectedItems = null) {
+  if (Array.isArray(selectedItems)) {
+    state.nestConfig = {};
+    const selMap = {};
+    selectedItems.forEach(it => { selMap[it.drawing_id] = it; });
+    state.pickerDrawings.forEach(d => {
+      const it = selMap[d.id];
+      state.nestConfig[d.id] = {
+        selected: !!it,
+        quantity: it ? it.quantity : (d.quantity || 1),
+        split_mode: it ? (it.split_mode || (it.split_parts > 1 ? 'system' : 'none')) : 'none',
+        split_parts: it ? (it.split_parts || 2) : 2,
+        auto_split_oversized: it && it.auto_split_oversized != null ? it.auto_split_oversized : true,
+        prefer_straight_cuts: it && it.prefer_straight_cuts != null ? it.prefer_straight_cuts : true,
+        joint_allowance_mm: it ? (it.joint_allowance_mm || 0) : 0,
+        joint_notch_diam_mm: it ? (it.joint_notch_diam_mm || 0) : 0,
+        numbering: it && it.numbering != null ? it.numbering : true,
+        dxf_text: it ? (it.dxf_text || null) : null,
+        dxf_name: it && it.dxf_text ? 'فایل DXF ذخیره شده' : '',
+        confirmed: true,
+      };
+    });
+  }
+
+  document.getElementById('nestPicker').innerHTML = state.pickerDrawings.map(d => {
+    const c = getOrInitNestCfg(d);
+    let panel = '';
+    if (c.selected) {
+      let modeBody = '';
+      if (c.split_mode === 'none') {
+        modeBody = `<div style="font-size:11px;color:var(--muted);margin-top:4px">قطعات یکپارچه بدون شماره‌گذاری لیزر چیده می‌شوند.</div>`;
+      } else if (c.split_mode === 'system') {
+        modeBody = `
+          <div class="row" style="margin-top:8px">
+            <label class="checkbox-line"><input type="checkbox" ${c.auto_split_oversized?'checked':''} onchange="updateNestCfg(${d.id},'auto_split_oversized',this.checked,true)" /> تقسیم خودکار قطعات بزرگ</label>
+            <label class="checkbox-line"><input type="checkbox" ${c.prefer_straight_cuts?'checked':''} onchange="updateNestCfg(${d.id},'prefer_straight_cuts',this.checked,true)" /> اولویت برش روی قسمت صاف</label>
+          </div>
+          <label class="checkbox-line" style="margin-bottom:6px"><input type="checkbox" ${c.numbering?'checked':''} onchange="updateNestCfg(${d.id},'numbering',this.checked)" /> شماره‌گذاری ترتیب مونتاژ روی قطعات</label>
+          <div class="row-3">
+            <div><label>تعداد تکه (0=بهینه خودکار)</label><input type="number" min="0" max="20" value="${c.split_parts}" onchange="updateNestCfg(${d.id},'split_parts',Number(this.value),true)" /></div>
+            <div><label>اضافه‌طول (mm)</label><input type="number" min="0" step="0.5" value="${c.joint_allowance_mm}" onchange="updateNestCfg(${d.id},'joint_allowance_mm',Number(this.value),true)" /></div>
+            <div><label>نیم‌دایره (mm)</label><input type="number" min="0" step="0.5" value="${c.joint_notch_diam_mm}" onchange="updateNestCfg(${d.id},'joint_notch_diam_mm',Number(this.value),true)" /></div>
+          </div>
+          <div class="btn-row" style="align-items:center">
+            <button class="btn btn-sm btn-accent" onclick="previewNestItem(${d.id})">پیش‌نمایش تقسیم‌بندی و تایید</button>
+            ${c.confirmed ? '<span class="badge badge-approved">✓ تایید شده</span>' : '<span class="badge badge-draft" style="background:#ffedd5;color:#9a3412">در انتظار تایید</span>'}
+          </div>`;
+      } else {
+        modeBody = `
+          <div class="field" style="margin-top:8px">
+            <label>فایل DXF خردشده این نقشه ${c.dxf_name ? `(${c.dxf_name})` : ''}</label>
+            <input type="file" accept=".dxf" onchange="onItemDxfPicked(${d.id}, this)" />
+          </div>
+          <label class="checkbox-line" style="margin-bottom:6px"><input type="checkbox" ${c.numbering?'checked':''} onchange="updateNestCfg(${d.id},'numbering',this.checked)" /> شماره‌گذاری ترتیب مونتاژ روی قطعات</label>
+          <div class="btn-row" style="align-items:center">
+            <button class="btn btn-sm btn-accent" onclick="previewNestItem(${d.id})">پیش‌نمایش DXF و تایید</button>
+            ${c.confirmed ? '<span class="badge badge-approved">✓ تایید شده</span>' : '<span class="badge badge-draft" style="background:#ffedd5;color:#9a3412">در انتظار تایید</span>'}
+          </div>`;
+      }
+
+      panel = `
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1">
+          <div class="row" style="margin-bottom:4px;align-items:center">
+            <label style="margin:0">آیا این نقشه خرد شود؟</label>
+            <select onchange="updateNestCfg(${d.id},'split_mode',this.value,true)" style="padding:5px 8px">
+              <option value="none" ${c.split_mode==='none'?'selected':''}>خیر — یکپارچه</option>
+              <option value="system" ${c.split_mode==='system'?'selected':''}>بله — پیشنهادی سیستم</option>
+              <option value="user_dxf" ${c.split_mode==='user_dxf'?'selected':''}>بله — فایل DXF خردشده کاربر</option>
+            </select>
+          </div>
+          ${modeBody}
+        </div>`;
+    }
+
+    return `
+    <div class="seg-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <label class="checkbox-line" style="flex:1">
+          <input type="checkbox" ${c.selected?'checked':''} onchange="updateNestCfg(${d.id},'selected',this.checked,true)" />
+          <span><strong>${d.code}</strong> - ${d.customer_name} (${d.name} | ${d.width_mm}mm)</span>
+        </label>
+        <input type="number" value="${c.quantity}" min="1" title="تعداد" style="width:62px" onchange="updateNestCfg(${d.id},'quantity',Number(this.value))" />
+      </div>
+      ${panel}
+    </div>`;
+  }).join('') || '<p style="color:var(--muted)">ابتدا نقشه‌ای در آرشیو ذخیره کنید.</p>';
+}
+
+async function previewNestItem(drawingId) {
+  const c = state.nestConfig[drawingId];
+  if (!c) return;
+  if (c.split_mode === 'user_dxf' && !c.dxf_text) return toast('ابتدا فایل DXF خردشده این نقشه را انتخاب کنید');
+  try {
+    const res = await api('/api/nesting/preview-item', {
+      method: 'POST',
+      body: JSON.stringify({
+        item: {
+          drawing_id: drawingId,
+          quantity: c.quantity,
+          split_mode: c.split_mode,
+          split_parts: c.split_parts,
+          auto_split_oversized: c.auto_split_oversized,
+          prefer_straight_cuts: c.prefer_straight_cuts,
+          joint_allowance_mm: c.joint_allowance_mm,
+          joint_notch_diam_mm: c.joint_notch_diam_mm,
+          numbering: c.numbering,
+          dxf_text: c.dxf_text,
+        },
+        sheet_width_mm: Number(document.getElementById('nW').value),
+        sheet_height_mm: Number(document.getElementById('nH').value),
+        margin_mm: Number(document.getElementById('nMargin').value),
+        split_x_mm: Number(document.getElementById('nSplitX').value) || null,
+      }),
+    });
+    state.previewingNestDrawingId = drawingId;
+    document.getElementById('spModalTitle').textContent = `پیش‌نمایش تقسیم‌بندی نقشه ${res.drawing_code} (${res.part_count} تکه)`;
+    const noteEl = document.getElementById('spModalNote');
+    if (res.note) { noteEl.textContent = res.note; noteEl.style.display = 'block'; }
+    else { noteEl.style.display = 'none'; }
+    document.getElementById('spModalParts').innerHTML = res.parts.map(p => `
+      <div class="seg-item" style="background:#fff">
+        <div class="seg-head"><span>${p.code}</span><span style="color:var(--muted)">طول: ${p.centerline_length_mm}mm</span></div>
+        <div style="height:180px">${p.svg}</div>
+      </div>`).join('');
+    document.getElementById('splitPreviewModal').classList.add('open');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function closeSplitPreview() {
+  document.getElementById('splitPreviewModal').classList.remove('open');
+}
+
+function confirmSplitPreview() {
+  const id = state.previewingNestDrawingId;
+  if (id && state.nestConfig[id]) {
+    state.nestConfig[id].confirmed = true;
+    renderNestPicker();
+  }
+  closeSplitPreview();
+  toast('تقسیم‌بندی تایید شد و آماده چیدمان است');
+}
+
+function renderNestPlan(plan, isSaved) {
+  const box = document.getElementById('nestPlanBox');
+  if (!plan || !plan.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const modeFa = { none: 'یکپارچه', system: 'پیشنهاد سیستم', user_dxf: 'DXF کاربر', dxf_file: 'فایل DXF مستقیم' };
+  const rows = plan.map(p => {
+    const canEditParts = p.split_mode === 'system';
+    const partsCell = canEditParts
+      ? `<input type="number" min="1" max="20" value="${p.suggested_parts}" style="width:64px;padding:4px" onchange="state.nestConfig[${p.drawing_id}].split_parts=Number(this.value);state.nestConfig[${p.drawing_id}].confirmed=true;renderNestPicker()" />`
+      : `<strong>${p.suggested_parts}</strong>`;
+    return `<tr>
+      <td><strong>${p.code}</strong> - ${p.name}</td>
+      <td>${modeFa[p.split_mode] || p.split_mode}</td>
+      <td>${partsCell} تکه</td>
+      <td>x${p.quantity} (${p.total_cut_pieces} برش)</td>
+      <td>${p.label_prefix}</td>
+    </tr>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="alert ${isSaved ? 'ok' : ''}" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <strong>${isSaved ? '✓ شیت‌بندی نهایی ذخیره شد و آماده دانلود است' : '📋 پیشنهاد بهینه سیستم (هنوز ذخیره نشده — می‌توانید تعداد تکه‌ها را تغییر دهید و دوباره محاسبه کنید)'}</strong>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-outline" onclick="optimizeNesting()">محاسبه مجدد</button>
+          ${!isSaved ? `<button class="btn btn-sm btn-success" onclick="runNesting(false)">ذخیره شیت‌بندی و دریافت خروجی</button>` : ''}
+        </div>
+      </div>
+      <table style="background:#fff;border-radius:8px;overflow:hidden">
+        <thead><tr><th>نقشه</th><th>حالت</th><th>تعداد تکه</th><th>جمع قطعات برش</th><th>شماره‌گذاری</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderNestResult(res, isSaved = true) {
+  document.getElementById('nestStats').style.display = 'flex';
+  document.getElementById('nsCount').textContent = res.sheet_count + ' ورق';
+  document.getElementById('nsWaste').textContent = res.waste_percent + '٪';
+  renderNestPlan(res.plan || null, isSaved);
+  const ov = res.oversized_pieces || [];
+  const ovHtml = ov.length
+    ? `<div class="alert" style="margin-bottom:10px">⚠️ <strong>${ov.length} قطعه از ابعاد زون ورق بزرگ‌تر بودند و در چیدمان قرار نگرفتند:</strong><br/>`
+      + ov.map(x => `• قطعه <strong>${x.code}</strong> (ابعاد: ${x.length_mm} × ${x.width_mm} mm)`).join('<br/>')
+      + `<div style="font-size:12px;margin-top:4px">راه‌حل: خط تقسیم X را خالی بگذارید (مثلاً کل ورق ۲۴۰۰mm)، یا این قطعات را خرد کنید.</div></div>`
+    : '';
+  document.getElementById('nestSvgs').innerHTML = ovHtml + res.svgs.map((s, i) => {
+    const sh = res.sheets[i];
+    return `<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">ورق شماره ${i+1} — قطعات: ${sh.placements.length} — محدوده مصرفی: ${sh.used_length_mm ?? '-'}×${sh.used_height_mm ?? '-'}mm — پرت بخش برش‌خورده: ${sh.effective_waste_percent ?? sh.waste_percent}٪ — پرت کل ورق: ${sh.waste_percent}٪</div>${s}</div>`;
+  }).join('');
+  if (isSaved && res.job_id) {
+    document.getElementById('nestExportBtns').innerHTML = `
+      <a class="btn btn-sm" href="/api/nesting/jobs/${res.job_id}/export/dxf">دانلود DXF</a>
+      ${state.auth.oda_available ? `<a class="btn btn-sm btn-outline" href="/api/nesting/jobs/${res.job_id}/export/dwg">دانلود DWG</a>` : ''}
+      <a class="btn btn-sm btn-outline" href="/api/nesting/jobs/${res.job_id}/export/pdf">دانلود PDF</a>
+      <a class="btn btn-sm btn-outline" href="/api/nesting/jobs/${res.job_id}/export/png">دانلود PNG</a>`;
+  } else {
+    document.getElementById('nestExportBtns').innerHTML = `<span style="font-size:12px;color:var(--muted)">پس از «ذخیره شیت‌بندی» دکمه‌های دانلود فعال می‌شوند</span>`;
+  }
+}
+
+async function addNestDxfFiles(inputEl) {
+  const files = Array.from(inputEl.files || []);
+  if (!files.length) return;
+  for (const file of files) {
+    try {
+      const dxf_text = await file.text();
+      const info = await api('/api/nesting/inspect-dxf', {
+        method: 'POST',
+        body: JSON.stringify({ filename: file.name, dxf_text }),
+      });
+      state.nestDxfFiles.push({
+        filename: file.name,
+        dxf_text,
+        part_count: info.part_count,
+        quantity: 1,
+        numbering: false,
+      });
+    } catch (e) {
+      toast(`خطا در فایل ${file.name}: ${e.message}`);
+    }
+  }
+  inputEl.value = '';
+  renderNestDxfList();
+}
+
+function removeNestDxfFile(idx) {
+  state.nestDxfFiles.splice(idx, 1);
+  renderNestDxfList();
+}
+
+function renderNestDxfList() {
+  const el = document.getElementById('nestDxfList');
+  if (!el) return;
+  el.innerHTML = state.nestDxfFiles.map((f, idx) => `
+    <div class="seg-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px">
+        <strong>${f.filename}</strong>
+        <div style="font-size:11px;color:var(--muted)">${f.part_count} قطعه شناسایی شده</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="margin:0;font-size:11px">ضریب:</label>
+        <input type="number" min="1" value="${f.quantity}" style="width:58px;padding:4px" onchange="state.nestDxfFiles[${idx}].quantity=Math.max(1,Number(this.value))" />
+        <label class="checkbox-line" style="font-size:11px"><input type="checkbox" ${f.numbering?'checked':''} onchange="state.nestDxfFiles[${idx}].numbering=this.checked" /> شماره</label>
+        <button class="btn btn-sm btn-danger" onclick="removeNestDxfFile(${idx})">×</button>
+      </div>
+    </div>`).join('') || '<div style="font-size:12px;color:var(--muted)">فایل DXF اضافی انتخاب نشده است.</div>';
+}
+
+function _collectNestPayload() {
+  const items = [];
+  for (const d of state.pickerDrawings) {
+    const c = state.nestConfig[d.id];
+    if (!c || !c.selected) continue;
+    if (c.split_mode === 'user_dxf' && !c.dxf_text) {
+      toast(`ابتدا فایل DXF خردشده نقشه ${d.code} را انتخاب کنید`);
+      return null;
+    }
+    items.push({
+      drawing_id: d.id,
+      quantity: c.quantity || 1,
+      split_mode: c.split_mode,
+      split_parts: c.split_mode === 'system' ? Number(c.split_parts || 0) : 1,
+      auto_split_oversized: c.auto_split_oversized,
+      prefer_straight_cuts: c.prefer_straight_cuts,
+      joint_allowance_mm: c.joint_allowance_mm || 0,
+      joint_notch_diam_mm: c.joint_notch_diam_mm || 0,
+      numbering: c.numbering,
+      dxf_text: c.split_mode === 'user_dxf' ? c.dxf_text : null,
+    });
+  }
+  const dxf_files = state.nestDxfFiles.map(f => ({
+    filename: f.filename,
+    dxf_text: f.dxf_text,
+    quantity: f.quantity || 1,
+    numbering: !!f.numbering,
+  }));
+  if (!items.length && !dxf_files.length) {
+    toast('حداقل یک نقشه از آرشیو یا یک فایل DXF انتخاب کنید');
+    return null;
+  }
+  return { items, dxf_files };
+}
+
+async function optimizeNesting() {
+  const err = document.getElementById('nestError');
+  err.style.display = 'none';
+  const collected = _collectNestPayload();
+  if (!collected) return;
+
+  document.getElementById('nestSvgs').innerHTML = 'در حال محاسبه بهینه‌ترین چیدمان و تعداد تکه‌ها...';
+  try {
+    const res = await api('/api/nesting/optimize', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('nName').value,
+        sheet_width_mm: Number(document.getElementById('nW').value),
+        sheet_height_mm: Number(document.getElementById('nH').value),
+        margin_mm: Number(document.getElementById('nMargin').value),
+        gap_mm: Number(document.getElementById('nGap').value),
+        split_x_mm: Number(document.getElementById('nSplitX').value) || null,
+        items: collected.items,
+        dxf_files: collected.dxf_files,
+      }),
+    });
+    // Keep adaptive mode (split_parts = 0) unless user explicitly edits the number in the plan table
+    (res.plan || []).forEach(p => {
+      if (p.drawing_id && state.nestConfig[p.drawing_id] && p.split_mode === 'system') {
+        state.nestConfig[p.drawing_id].confirmed = true;
+      }
+    });
+    renderNestPicker();
+    renderNestResult(res, false);
+    toast(`پیشنهاد بهینه: ${res.sheet_count} شیت با پرت کل ${res.waste_percent}٪`);
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    document.getElementById('nestSvgs').innerHTML = '';
+  }
+}
+
+async function editNestJob(jobId) {
+  try {
+    const job = await api('/api/nesting/jobs/' + jobId);
+    state.editingNestJobId = job.job_id;
+    document.getElementById('nName').value = job.name;
+    document.getElementById('nW').value = job.sheet_width_mm;
+    document.getElementById('nH').value = job.sheet_height_mm;
+    document.getElementById('nGap').value = job.gap_mm;
+    document.getElementById('nSplitX').value = job.split_x_mm || '';
+    const opt = job.options || {};
+    if (opt.margin_mm != null) document.getElementById('nMargin').value = opt.margin_mm;
+
+    await loadPickerDrawings();
+    if (Array.isArray(job.items)) renderNestPicker(job.items);
+    renderNestResult(job);
+
+    document.getElementById('editNestBanner').style.display = 'block';
+    document.getElementById('editNestBanner').textContent = `✏️ در حال ویرایش شیت #${job.job_id} (${job.name})`;
+    document.getElementById('runNestBtn').textContent = 'ذخیره تغییرات و چیدمان مجدد';
+    document.getElementById('runNestNewBtn').style.display = 'inline-flex';
+    document.getElementById('cancelEditNestBtn').style.display = 'inline-flex';
+    toast(`شیت #${job.job_id} برای ویرایش بارگذاری شد`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function cancelEditNest() {
+  state.editingNestJobId = null;
+  document.getElementById('editNestBanner').style.display = 'none';
+  document.getElementById('runNestBtn').textContent = 'اجرای چیدمان هوشمند با کمترین پرت';
+  document.getElementById('runNestNewBtn').style.display = 'none';
+  document.getElementById('cancelEditNestBtn').style.display = 'none';
+}
+
+async function runNesting(asNew = false) {
+  const err = document.getElementById('nestError');
+  err.style.display = 'none';
+  const collected = _collectNestPayload();
+  if (!collected) return;
+
+  document.getElementById('nestSvgs').innerHTML = 'در حال ذخیره نهایی شیت‌بندی...';
+  try {
+    const res = await api('/api/nesting/run', {
+      method: 'POST',
+      body: JSON.stringify({
+        edit_job_id: asNew ? null : state.editingNestJobId,
+        name: document.getElementById('nName').value,
+        sheet_width_mm: Number(document.getElementById('nW').value),
+        sheet_height_mm: Number(document.getElementById('nH').value),
+        margin_mm: Number(document.getElementById('nMargin').value),
+        gap_mm: Number(document.getElementById('nGap').value),
+        split_x_mm: Number(document.getElementById('nSplitX').value) || null,
+        items: collected.items,
+        dxf_files: collected.dxf_files,
+      }),
+    });
+    renderNestResult(res, true);
+    await loadNestJobs(1);
+    toast(state.editingNestJobId && !asNew ? 'تغییرات شیت ذخیره شد' : 'شیت‌بندی با موفقیت ذخیره شد');
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    document.getElementById('nestSvgs').innerHTML = '';
+  }
+}
+
+async function runNestingDxf() {
+  const err = document.getElementById('nestError');
+  err.style.display = 'none';
+  const file = document.getElementById('presplitDxfFile').files[0];
+  if (!file) return toast('ابتدا فایل DXF خردشده را انتخاب کنید');
+  document.getElementById('nestSvgs').innerHTML = 'در حال استخراج قطعات و چیدمان...';
+  try {
+    const dxf_text = await file.text();
+    const res = await api('/api/nesting/run-dxf', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('nName').value + ' (DXF)',
+        dxf_text,
+        sheet_width_mm: Number(document.getElementById('nW').value),
+        sheet_height_mm: Number(document.getElementById('nH').value),
+        margin_mm: Number(document.getElementById('nMargin').value),
+        gap_mm: Number(document.getElementById('nGap').value),
+        split_x_mm: Number(document.getElementById('nSplitX').value) || null,
+        numbering: document.getElementById('presplitNum').checked,
+        quantity: Number(document.getElementById('presplitQty').value || 1),
+      }),
+    });
+    renderNestResult(res);
+    await loadNestJobs(1);
+    toast(`${res.extracted_parts} قطعه از DXF استخراج و چیده شد`);
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = 'block';
+    document.getElementById('nestSvgs').innerHTML = '';
+  }
+}
+
+async function loadNestJobs(page = 1) {
+  state.nestPage = Math.max(1, page);
+  const res = await api(`/api/nesting/jobs?page=${state.nestPage}&page_size=10`);
+  document.getElementById('nestJobsBody').innerHTML = res.items.map(j => `
+    <tr>
+      <td>#${j.id}</td>
+      <td>${j.name}</td>
+      <td>${j.sheet_width_mm}×${j.sheet_height_mm}</td>
+      <td>${j.sheet_count}</td>
+      <td>${j.waste_percent}٪</td>
+      <td class="btn-row">
+        <a class="btn btn-sm" href="/api/nesting/jobs/${j.id}/export/dxf">DXF</a>
+        <a class="btn btn-sm btn-outline" href="/api/nesting/jobs/${j.id}/export/pdf">PDF</a>
+        <a class="btn btn-sm btn-outline" href="/api/nesting/jobs/${j.id}/export/png">PNG</a>
+      </td>
+      <td class="btn-row">
+        <button class="btn btn-sm btn-outline" onclick="editNestJob(${j.id})">ویرایش</button>
+        <button class="btn btn-sm btn-danger" onclick="delNestJob(${j.id})">حذف</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">هنوز چیدمانی ثبت نشده است.</td></tr>';
+  renderPager('nestJobsPager', res.page, res.total_pages, res.total, 'loadNestJobs');
+}
+
+async function delNestJob(id) {
+  if (!confirm(`شیت #${id} حذف شود؟`)) return;
+  await api('/api/nesting/jobs/' + id, { method: 'DELETE' });
+  if (state.editingNestJobId === id) cancelEditNest();
+  await loadNestJobs(state.nestPage);
+  toast('شیت حذف شد');
+}
+
+// ---------------- Token Usage ----------------
+function renderUsageChart(daily) {
+  const el = document.getElementById('usageChart');
+  if (!daily || !daily.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px 0">در این بازه تاریخی مصرف توکنی ثبت نشده است.</div>';
+    return;
+  }
+  const W = 820, H = 190, padL = 48, padR = 20, padT = 20, padB = 34;
+  const maxVal = Math.max(10, ...daily.map(d => d.total_tokens));
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const barW = Math.max(10, Math.min(48, (plotW / daily.length) * 0.65));
+  const step = plotW / daily.length;
+
+  let bars = '';
+  daily.forEach((d, i) => {
+    const bh = (d.total_tokens / maxVal) * plotH;
+    const x = padL + i * step + (step - barW) / 2;
+    const y = padT + (plotH - bh);
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="#2563eb"><title>${d.day}: ${d.total_tokens.toLocaleString()} توکن (${d.calls} درخواست)</title></rect>`;
+    bars += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" font-size="10" fill="#0f172a" text-anchor="middle">${d.total_tokens}</text>`;
+    bars += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" font-size="10" fill="#64748b" text-anchor="middle">${d.day.slice(5)}</text>`;
+  });
+
+  el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:190px">
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.2" />
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.2" />
+    <text x="${padL - 6}" y="${padT + 8}" font-size="10" fill="#64748b" text-anchor="end">${maxVal}</text>
+    <text x="${padL - 6}" y="${padT + plotH}" font-size="10" fill="#64748b" text-anchor="end">0</text>
+    ${bars}
+  </svg>`;
+}
+
+async function loadUsage(page = 1) {
+  state.usagePage = Math.max(1, page);
+  const df = encodeURIComponent(document.getElementById('uFrom')?.value || '');
+  const dt = encodeURIComponent(document.getElementById('uTo')?.value || '');
+  const rep = await api(`/api/llms/usage?date_from=${df}&date_to=${dt}&page=${state.usagePage}&page_size=15`);
+  document.getElementById('uCalls').textContent = rep.totals.calls;
+  document.getElementById('uPrompt').textContent = rep.totals.prompt_tokens.toLocaleString();
+  document.getElementById('uComp').textContent = rep.totals.completion_tokens.toLocaleString();
+  document.getElementById('uTotal').textContent = rep.totals.total_tokens.toLocaleString();
+  renderUsageChart(rep.daily);
+
+  document.getElementById('usageByProvider').innerHTML = rep.by_provider.map(p => `
+    <tr>
+      <td><strong>${p.provider_name}</strong></td>
+      <td>${p.model}</td>
+      <td>${p.calls}</td>
+      <td>${p.prompt_tokens.toLocaleString()}</td>
+      <td>${p.completion_tokens.toLocaleString()}</td>
+      <td><strong>${p.total_tokens.toLocaleString()}</strong></td>
+    </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">مصرفی ثبت نشده است.</td></tr>';
+
+  document.getElementById('usageRecent').innerHTML = rep.recent.map(r => `
+    <tr>
+      <td dir="ltr" style="font-size:12px">${r.created_at}</td>
+      <td>${r.username}</td>
+      <td>${r.provider_name}</td>
+      <td>${r.model}</td>
+      <td>${r.action}</td>
+      <td>${r.prompt_tokens}</td>
+      <td>${r.completion_tokens}</td>
+      <td><strong>${r.total_tokens}</strong></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">موردی وجود ندارد.</td></tr>';
+  renderPager('usagePager', rep.page, rep.total_pages, rep.total, 'loadUsage');
+}
+
+// ---------------- Users & Security ----------------
+async function toggleAuth() {
+  const enabled = document.getElementById('authToggle').checked;
+  try {
+    await api('/api/auth/toggle', { method: 'POST', body: JSON.stringify({ enabled }) });
+    toast(enabled ? 'رمز ورود فعال شد' : 'رمز ورود غیرفعال شد');
+    await initApp();
+  } catch (e) {
+    document.getElementById('authToggle').checked = !enabled;
+    toast(e.message);
+  }
+}
+
+async function loadUsers() {
+  try {
+    const users = await api('/api/users');
+    document.getElementById('usersBody').innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.username}</strong></td>
+        <td>${u.display_name}</td>
+        <td>${u.role === 'admin' ? 'مدیر سیستم' : 'اپراتور'}</td>
+        <td>${u.active ? '<span class="badge badge-approved">فعال</span>' : '<span class="badge badge-draft">غیرفعال</span>'}</td>
+        <td class="btn-row">
+          <button class="btn btn-sm btn-outline" onclick="resetUserPass(${u.id})">تغییر رمز</button>
+          <button class="btn btn-sm btn-danger" onclick="delUser(${u.id})">حذف</button>
+        </td>
+      </tr>`).join('');
+  } catch (e) {
+    document.getElementById('usersBody').innerHTML = `<tr><td colspan="5">${e.message}</td></tr>`;
+  }
+}
+
+async function createUser() {
+  try {
+    await api('/api/users', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: document.getElementById('uUsername').value,
+        display_name: document.getElementById('uDisplay').value,
+        password: document.getElementById('uPass').value,
+        role: document.getElementById('uRole').value,
+      }),
+    });
+    document.getElementById('uUsername').value = '';
+    document.getElementById('uDisplay').value = '';
+    document.getElementById('uPass').value = '';
+    await loadUsers();
+    toast('کاربر ایجاد شد');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function resetUserPass(id) {
+  const pw = prompt('رمز عبور جدید را وارد کنید (حداقل ۴ کاراکتر):');
+  if (!pw || pw.length < 4) return;
+  await api('/api/users/' + id, { method: 'PATCH', body: JSON.stringify({ password: pw }) });
+  toast('رمز عبور تغییر کرد');
+}
+
+async function delUser(id) {
+  if (!confirm('این کاربر حذف شود؟')) return;
+  try {
+    await api('/api/users/' + id, { method: 'DELETE' });
+    await loadUsers();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
